@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Wynagrodzeń Beauty — Michael Kazara</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #C9A84C;
+  --gold-light: #E8C96A;
+  --gold-dim: #8C7234;
+  --black: #0A0A0A;
+  --surface: #111111;
+  --surface2: #1A1A1A;
+  --surface3: #222222;
+  --border: rgba(201,168,76,0.18);
+  --border-dim: rgba(255,255,255,0.06);
+  --text: #F0EDE6;
+  --text-muted: #888880;
+  --text-dim: #555550;
+  --red: #E05050;
+  --green: #5EB87A;
+  --blue: #5B9BD5;
+  --amber: #E09830;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--text);font-family:'Barlow',sans-serif;font-size:15px;line-height:1.6;min-height:100vh}
+
+/* HEADER */
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 2rem;position:sticky;top:0;z-index:100}
+.header-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:1.5rem;height:56px}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.08em;color:var(--gold);white-space:nowrap}
+.logo span{color:var(--text-muted);font-size:14px;font-family:'Barlow',sans-serif;font-weight:300;letter-spacing:.05em;margin-left:8px}
+.header-tabs{display:flex;gap:0;margin-left:auto}
+.htab{background:none;border:none;color:var(--text-muted);font-family:'Barlow',sans-serif;font-size:13px;font-weight:500;letter-spacing:.04em;padding:0 16px;height:56px;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;text-transform:uppercase}
+.htab:hover{color:var(--text)}
+.htab.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* LAYOUT */
+.main{max-width:1100px;margin:0 auto;padding:2rem}
+.panel{display:none}.panel.active{display:block}
+
+/* PAGE TITLE */
+.page-title{margin-bottom:2rem}
+.page-title h2{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:.06em;color:var(--text);line-height:1}
+.page-title p{font-size:13px;color:var(--text-muted);margin-top:6px;font-weight:300}
+
+/* GRID LAYOUTS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+@media(max-width:700px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border-dim);border-radius:12px;padding:1.5rem}
+.card-title{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:1.25rem;display:flex;align-items:center;gap:8px}
+.card-title::after{content:'';flex:1;height:1px;background:var(--border-dim)}
+
+/* FIELDS */
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:12px;font-weight:500;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.field input,.field select{width:100%;padding:10px 14px;background:var(--surface2);border:1px solid var(--border-dim);border-radius:8px;color:var(--text);font-family:'Barlow',sans-serif;font-size:15px;font-weight:400;transition:border-color .2s;-webkit-appearance:none}
+.field input:focus,.field select:focus{outline:none;border-color:var(--gold-dim)}
+.field input:hover,.field select:hover{border-color:rgba(201,168,76,0.3)}
+.field select option{background:var(--surface2)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.field-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+
+/* TOGGLE */
+.toggle-field{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
+.toggle-field label{font-size:13px;color:var(--text-muted)}
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-track{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--surface3);border-radius:22px;cursor:pointer;transition:.2s;border:1px solid var(--border-dim)}
+.toggle-track:before{content:'';position:absolute;width:16px;height:16px;left:2px;top:2px;background:var(--text-muted);border-radius:50%;transition:.2s}
+input:checked+.toggle-track{background:var(--gold-dim);border-color:var(--gold-dim)}
+input:checked+.toggle-track:before{transform:translateX(18px);background:var(--gold)}
+
+/* METRIC CARDS */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:1.5rem}
+.metric{background:var(--surface);border:1px solid var(--border-dim);border-radius:10px;padding:1.25rem 1.25rem 1rem}
+.metric-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);margin-bottom:.5rem}
+.metric-val{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:.04em;line-height:1;color:var(--text)}
+.metric-unit{font-size:14px;color:var(--text-muted);margin-top:2px}
+.metric.m-gold{border-color:rgba(201,168,76,0.35);background:rgba(201,168,76,0.06)}
+.metric.m-gold .metric-val{color:var(--gold)}
+.metric.m-gold .metric-label{color:var(--gold-dim)}
+.metric.m-green{border-color:rgba(94,184,122,0.3);background:rgba(94,184,122,0.05)}
+.metric.m-green .metric-val{color:var(--green)}
+.metric.m-green .metric-label{color:#3d8a55}
+.metric.m-red{border-color:rgba(224,80,80,0.3);background:rgba(224,80,80,0.05)}
+.metric.m-red .metric-val{color:var(--red)}
+.metric.m-red .metric-label{color:#b04040}
+.metric.m-amber{border-color:rgba(224,152,48,0.3);background:rgba(224,152,48,0.05)}
+.metric.m-amber .metric-val{color:var(--amber)}
+.metric.m-amber .metric-label{color:#a06820}
+.metric.m-blue{border-color:rgba(91,155,213,0.3);background:rgba(91,155,213,0.05)}
+.metric.m-blue .metric-val{color:var(--blue)}
+.metric.m-blue .metric-label{color:#3a6ea0}
+
+/* TABLE */
+.breakdown{width:100%;border-collapse:collapse}
+.breakdown th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);padding:8px 12px;border-bottom:1px solid var(--border-dim);text-align:left}
+.breakdown th:last-child,.breakdown td:last-child{text-align:right}
+.breakdown td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.04);font-size:14px;color:var(--text-muted)}
+.breakdown td:last-child{font-variant-numeric:tabular-nums;color:var(--text)}
+.breakdown tr:last-child td{border-bottom:none}
+.breakdown tr.row-total td{border-top:1px solid var(--border-dim);color:var(--text);font-weight:600;font-size:15px;padding-top:12px}
+.breakdown tr.row-total td:last-child{color:var(--gold)}
+.breakdown tr.row-sub td{font-size:12px;color:var(--text-dim);padding:5px 12px}
+.breakdown tr.row-section td{padding:14px 12px 6px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--gold-dim);border-bottom:none}
+
+/* BADGE */
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.b-red{background:rgba(224,80,80,0.15);color:var(--red)}
+.b-green{background:rgba(94,184,122,0.15);color:var(--green)}
+.b-gold{background:rgba(201,168,76,0.15);color:var(--gold)}
+.b-blue{background:rgba(91,155,213,0.15);color:var(--blue)}
+
+/* INFO BOX */
+.info-box{background:rgba(201,168,76,0.08);border-left:3px solid var(--gold-dim);border-radius:0 8px 8px 0;padding:1rem 1.25rem;font-size:13px;color:var(--text-muted);margin-bottom:1.5rem;line-height:1.7}
+.info-box strong{color:var(--gold);font-weight:600}
+
+/* CHART */
+.chart-wrap{position:relative;width:100%;margin-top:1.5rem}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border-dim);margin:1.5rem 0}
+
+/* RESULT AREA */
+.result-area{margin-top:1.5rem}
+
+/* STEP INDICATOR */
+.steps{display:flex;gap:0;margin-bottom:1.5rem;counter-reset:step}
+.step{flex:1;padding:12px 16px;background:var(--surface2);border:1px solid var(--border-dim);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-dim);display:flex;align-items:center;gap:8px;cursor:default}
+.step:first-child{border-radius:8px 0 0 8px}
+.step:last-child{border-radius:0 8px 8px 0}
+.step+.step{border-left:none}
+.step-num{width:20px;height:20px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.step.active{background:rgba(201,168,76,0.08);border-color:rgba(201,168,76,0.3);color:var(--gold)}
+.step.active .step-num{background:var(--gold-dim);color:var(--black)}
+
+/* VISUAL BAR */
+.vis-bar{display:flex;height:36px;border-radius:6px;overflow:hidden;margin:1rem 0}
+.vis-bar-seg{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;letter-spacing:.04em;transition:width .4s ease}
+
+/* SLIDER */
+.slider-field label{display:flex;justify-content:space-between;align-items:center}
+.slider-field label span{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--gold)}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;background:var(--surface3);border-radius:4px;outline:none;margin-top:8px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gold);cursor:pointer;border:2px solid var(--black)}
+
+/* FOOTER */
+footer{text-align:center;padding:2rem;font-size:12px;color:var(--text-dim);border-top:1px solid var(--border-dim);margin-top:3rem}
+footer a{color:var(--gold-dim);text-decoration:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">Michael Kazara <span>Kalkulator Wynagrodzeń Beauty</span></div>
+    <nav class="header-tabs">
+      <button class="htab active" onclick="showTab('cennik')">Cennik usług</button>
+      <button class="htab" onclick="showTab('brutto')">Brutto → Netto</button>
+      <button class="htab" onclick="showTab('pracodawca')">Koszty pracodawcy</button>
+      <button class="htab" onclick="showTab('prowizja')">Prowizja</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main">
+
+<!-- ═══════════════════════════════ CENNIK ═════════════════════════════════ -->
+<div id="panel-cennik" class="panel active">
+  <div class="page-title">
+    <h2>Kalkulator cen usług</h2>
+    <p>Metoda roboczo-godziny — oblicz ile naprawdę powinna kosztować Twoja usługa</p>
+  </div>
+
+  <div class="info-box">
+    <strong>Zasada:</strong> Cena usługi = koszt materiałów + roboczo-godzina. Najpierw ustal ile chcesz zarabiać za 1 godzinę swojej pracy (Twoja stawka), dodaj dokładne koszty zużytych materiałów — otrzymasz rzetelną cenę w cenniku. Z tego zarobku dzielisz się z pracownikiem.
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <div class="card-title">Twoja roboczo-godzina</div>
+        <div class="field">
+          <label>Stawka za 1 godzinę brutto (zł)</label>
+          <input type="number" id="rg_stawka" value="100" min="1" oninput="calcCennik()">
+        </div>
+        <div class="field">
+          <label>Czas wykonania usługi (minuty)</label>
+          <input type="number" id="rg_czas" value="90" min="1" oninput="calcCennik()">
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1.5rem">
+        <div class="card-title">Koszty materiałów</div>
+        <div class="field-row">
+          <div class="field"><label>Farba użyta (g)</label><input type="number" id="mat_farba_g" value="50" min="0" oninput="calcCennik()"></div>
+          <div class="field"><label>Cena farby (zł/100ml)</label><input type="number" id="mat_farba_c" value="40" min="0" step="0.01" oninput="calcCennik()"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Utleniacz użyty (ml)</label><input type="number" id="mat_utl_ml" value="100" min="0" oninput="calcCennik()"></div>
+          <div class="field"><label>Cena utleniacza (zł/1000ml)</label><input type="number" id="mat_utl_c" value="50" min="0" step="0.01" oninput="calcCennik()"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Dodatki jednorazowe (szt.)</label><input type="number" id="mat_dod_n" value="6" min="0" oninput="calcCennik()"></div>
+          <div class="field"><label>Cena za 1 dodatek (zł)</label><input type="number" id="mat_dod_c" value="1" min="0" step="0.10" oninput="calcCennik()"></div>
+        </div>
+        <div class="field">
+          <label>Inne koszty materiałów (zł)</label>
+          <input type="number" id="mat_inne" value="0" min="0" step="0.50" oninput="calcCennik()">
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div id="res-cennik"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ BRUTTO→NETTO ═══════════════════════════ -->
+<div id="panel-brutto" class="panel">
+  <div class="page-title">
+    <h2>Obliczenie wynagrodzenia netto</h2>
+    <p>Pełne obliczenie na rok 2025 — ile pracownik dostaje na rękę</p>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <div class="card-title">Dane pracownika</div>
+        <div class="field">
+          <label>Wynagrodzenie brutto (zł/miesiąc)</label>
+          <input type="number" id="br_brutto" value="3300" min="0" oninput="calcBrutto()">
+        </div>
+        <div class="field">
+          <label>Rodzaj umowy</label>
+          <select id="br_umowa" onchange="calcBrutto()">
+            <option value="praca">Umowa o pracę</option>
+            <option value="zlecenie">Umowa zlecenie</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Składka wypadkowa (%)</label>
+          <input type="number" id="br_wypadkowa" value="1.80" min="0" step="0.01" oninput="calcBrutto()">
+        </div>
+        <div class="field">
+          <label>Koszty uzyskania przychodu</label>
+          <select id="br_dojazd" onchange="calcBrutto()">
+            <option value="local">Pracownik miejscowy (250 zł/mc)</option>
+            <option value="inny">Pracownik dojeżdżający (300 zł/mc)</option>
+          </select>
+        </div>
+        <div class="divider"></div>
+        <div class="toggle-field">
+          <label>Pracownik złożył PIT-2 (kwota wolna 300 zł/mc)</label>
+          <label class="toggle">
+            <input type="checkbox" id="br_pit2" checked onchange="calcBrutto()">
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+        <div class="toggle-field">
+          <label>Pracownik do 26 roku życia (ulga dla młodych)</label>
+          <label class="toggle">
+            <input type="checkbox" id="br_mlodzi" onchange="calcBrutto()">
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+    <div id="res-brutto"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ PRACODAWCA ════════════════════════════ -->
+<div id="panel-pracodawca" class="panel">
+  <div class="page-title">
+    <h2>Łączny koszt zatrudnienia</h2>
+    <p>Ile naprawdę kosztuje Cię pracownik — pełna analiza kosztów pracodawcy</p>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <div class="card-title">Dane do kalkulacji</div>
+        <div class="field">
+          <label>Wynagrodzenie brutto pracownika (zł/mc)</label>
+          <input type="number" id="pr_brutto" value="3300" min="0" oninput="calcPracodawca()">
+        </div>
+        <div class="field">
+          <label>Składka wypadkowa pracodawcy (%)</label>
+          <input type="number" id="pr_wypadkowa" value="1.80" min="0" step="0.01" oninput="calcPracodawca()">
+          <div style="font-size:11px;color:var(--text-dim);margin-top:4px">Stawka indywidualna — zróżnicowana dla płatników. Sprawdź w ZUS.</div>
+        </div>
+        <div class="field">
+          <label>Liczba pracowników</label>
+          <input type="number" id="pr_liczba" value="1" min="1" max="50" oninput="calcPracodawca()">
+        </div>
+      </div>
+    </div>
+    <div id="res-pracodawca"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ PROWIZJA ══════════════════════════════ -->
+<div id="panel-prowizja" class="panel">
+  <div class="page-title">
+    <h2>System prowizyjny</h2>
+    <p>Oblicz wynagrodzenie prowizyjne oparte na roboczo-godzinie — uczciwy podział</p>
+  </div>
+
+  <div class="info-box">
+    <strong>Ważne:</strong> Prowizja naliczana jest od <strong>Twojego zarobku (roboczo-godziny)</strong>, nie od ceny całej usługi. Koszty materiałów są neutralne — nie dzielisz się nimi z pracownikiem.
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <div class="card-title">Parametry usługi</div>
+        <div class="field">
+          <label>Cena usługi w cenniku (zł)</label>
+          <input type="number" id="prow_cena" value="181" min="0" oninput="calcProwizja()">
+        </div>
+        <div class="field">
+          <label>Koszt materiałów (zł)</label>
+          <input type="number" id="prow_mat" value="31" min="0" oninput="calcProwizja()">
+        </div>
+        <div class="divider"></div>
+        <div class="field slider-field">
+          <label>Prowizja pracownika <span id="prow_proc_val">40</span><small style="font-size:14px;color:var(--text-muted)">%</small></label>
+          <input type="range" id="prow_proc" value="40" min="10" max="70" step="5" oninput="document.getElementById('prow_proc_val').textContent=this.value;calcProwizja()">
+        </div>
+        <div class="divider"></div>
+        <div class="field">
+          <label>Liczba usług tego rodzaju w miesiącu</label>
+          <input type="number" id="prow_uslugi" value="80" min="0" oninput="calcProwizja()">
+        </div>
+        <div class="field">
+          <label>Liczba pracowników wykonujących usługę</label>
+          <input type="number" id="prow_prac" value="1" min="1" max="10" oninput="calcProwizja()">
+        </div>
+      </div>
+    </div>
+    <div id="res-prowizja"></div>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <a href="https://michaelkazara.pl">michaelkazara.pl</a> &nbsp;·&nbsp; Michael Kazara / Doradca ds. Finansowania i Rozwoju Beauty &nbsp;·&nbsp; MICHAEL K. Sp. z o.o.<br>
+  <span style="margin-top:4px;display:block">Kalkulacje poglądowe — aktualne stawki ZUS 2025. Dane nie stanowią porady prawnej ani podatkowej.</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const fmt = v => new Intl.NumberFormat('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
+const fmtI = v => new Intl.NumberFormat('pl-PL',{minimumFractionDigits:0,maximumFractionDigits:0}).format(Math.round(v));
+const pct = (v,t) => ((v/t)*100).toFixed(1);
+
+function showTab(t){
+  document.querySelectorAll('.htab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelector(`[onclick="showTab('${t}')"]`).classList.add('active');
+  document.getElementById('panel-'+t).classList.add('active');
+}
+
+/* ═══ CENNIK ═══ */
+function calcCennik(){
+  const rg = +document.getElementById('rg_stawka').value||0;
+  const czas = +document.getElementById('rg_czas').value||0;
+  const fg = +document.getElementById('mat_farba_g').value||0;
+  const fc = +document.getElementById('mat_farba_c').value||0;
+  const um = +document.getElementById('mat_utl_ml').value||0;
+  const uc = +document.getElementById('mat_utl_c').value||0;
+  const dn = +document.getElementById('mat_dod_n').value||0;
+  const dc = +document.getElementById('mat_dod_c').value||0;
+  const inne = +document.getElementById('mat_inne').value||0;
+
+  const roboczo = (rg/60)*czas;
+  const kFarba = fg*(fc/100);
+  const kUtl = um*(uc/1000);
+  const kDod = dn*dc;
+  const kMat = kFarba+kUtl+kDod+inne;
+  const cena = roboczo+kMat;
+  const narzut = kMat>0 ? ((roboczo/kMat)*100).toFixed(0) : '—';
+
+  document.getElementById('res-cennik').innerHTML = `
+    <div class="metrics" style="grid-template-columns:1fr 1fr;margin-bottom:1rem">
+      <div class="metric m-gold"><div class="metric-label">Cena w cenniku</div><div class="metric-val">${fmtI(cena)}</div><div class="metric-unit">złotych brutto</div></div>
+      <div class="metric m-green"><div class="metric-label">Twój zarobek (rg)</div><div class="metric-val">${fmtI(roboczo)}</div><div class="metric-unit">złotych</div></div>
+    </div>
+    <div class="metrics" style="grid-template-columns:1fr 1fr;margin-bottom:1.5rem">
+      <div class="metric m-amber"><div class="metric-label">Koszt materiałów</div><div class="metric-val">${fmt(kMat)}</div><div class="metric-unit">złotych</div></div>
+      <div class="metric m-blue"><div class="metric-label">Udział zarobku</div><div class="metric-val">${cena>0?pct(roboczo,cena):0}</div><div class="metric-unit">% ceny usługi</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Rozbicie kalkulacji</div>
+      <table class="breakdown">
+        <tr><th>Pozycja</th><th>Kalkulacja</th><th>Kwota</th></tr>
+        <tr><td>Farba</td><td>${fg}g × ${fmt(fc/100)} zł/g</td><td>${fmt(kFarba)} zł</td></tr>
+        <tr><td>Utleniacz</td><td>${um}ml × ${fmt(uc/1000)} zł/ml</td><td>${fmt(kUtl)} zł</td></tr>
+        <tr><td>Dodatki jednorazowe</td><td>${dn} szt. × ${fmt(dc)} zł</td><td>${fmt(kDod)} zł</td></tr>
+        ${inne>0?`<tr><td>Inne materiały</td><td>—</td><td>${fmt(inne)} zł</td></tr>`:''}
+        <tr class="row-total"><td>Koszt materiałów</td><td></td><td>${fmt(kMat)} zł</td></tr>
+        <tr><td>Roboczo-godzina</td><td>${czas} min × ${rg} zł/h</td><td>${fmt(roboczo)} zł</td></tr>
+        <tr class="row-total" style="font-size:16px"><td><strong>CENA W CENNIKU</strong></td><td></td><td><strong>${fmt(cena)} zł</strong></td></tr>
+      </table>
+      <div class="vis-bar" style="margin-top:1.25rem">
+        <div class="vis-bar-seg" style="width:${cena>0?pct(kMat,cena):50}%;background:rgba(224,152,48,0.7);color:#fff;min-width:30px">${fmt(kMat)} zł</div>
+        <div class="vis-bar-seg" style="width:${cena>0?pct(roboczo,cena):50}%;background:rgba(94,184,122,0.7);color:#fff;min-width:30px">${fmt(roboczo)} zł</div>
+      </div>
+      <div style="display:flex;gap:1.5rem;font-size:11px;color:var(--text-dim)">
+        <span>▪ Materiały ${cena>0?pct(kMat,cena):0}%</span>
+        <span>▪ Zarobek ${cena>0?pct(roboczo,cena):0}%</span>
+      </div>
+    </div>
+  `;
+}
+
+/* ═══ BRUTTO→NETTO ═══ */
+function calcBrutto(){
+  const brutto = +document.getElementById('br_brutto').value||0;
+  const pit2 = document.getElementById('br_pit2').checked;
+  const mlodzi = document.getElementById('br_mlodzi').checked;
+  const dojazd = document.getElementById('br_dojazd').value;
+
+  const em_pr = brutto*0.0976;
+  const ren_pr = brutto*0.015;
+  const ch_pr = brutto*0.0245;
+  const spo = em_pr+ren_pr+ch_pr;
+  const pod_zdrow = brutto-spo;
+  const zdrow9 = pod_zdrow*0.09;
+  const zdrow775 = pod_zdrow*0.0775;
+  const kup = dojazd==='local'?250:300;
+  const kwolna = pit2?300:0;
+
+  let zaliczka = 0;
+  if(!mlodzi){
+    const dochod = pod_zdrow-kup;
+    const pod_brutto = Math.max(0,dochod*0.12-kwolna);
+    zaliczka = Math.max(0,Math.round(pod_brutto-zdrow775));
+  }
+
+  const netto = brutto-spo-zdrow9-zaliczka;
+  const tracone = brutto-netto;
+  const pcNetto = pct(netto,brutto);
+
+  document.getElementById('res-brutto').innerHTML = `
+    <div class="metrics" style="grid-template-columns:1fr 1fr">
+      <div class="metric m-gold"><div class="metric-label">Wynagrodzenie netto</div><div class="metric-val">${fmt(netto)}</div><div class="metric-unit">złotych do ręki</div></div>
+      <div class="metric m-red"><div class="metric-label">Łączne potrącenia</div><div class="metric-val">${fmt(tracone)}</div><div class="metric-unit">${pct(tracone,brutto)}% wynagrodzenia</div></div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-title">Szczegółowe potrącenia — pracownik</div>
+      <table class="breakdown">
+        <tr><th>Składnik</th><th>Stawka</th><th>Kwota</th></tr>
+        <tr><td><strong>Wynagrodzenie brutto</strong></td><td></td><td><strong>${fmt(brutto)} zł</strong></td></tr>
+        <tr class="row-section"><td colspan="3">Składki na ubezpieczenia społeczne</td></tr>
+        <tr><td>&nbsp; Emerytalna</td><td>9,76%</td><td>−${fmt(em_pr)} zł</td></tr>
+        <tr><td>&nbsp; Rentowa</td><td>1,50%</td><td>−${fmt(ren_pr)} zł</td></tr>
+        <tr><td>&nbsp; Chorobowa</td><td>2,45%</td><td>−${fmt(ch_pr)} zł</td></tr>
+        <tr class="row-sub"><td colspan="2">Razem składki społeczne (13,71%)</td><td>−${fmt(spo)} zł</td></tr>
+        <tr><td>Składka zdrowotna <span class="badge b-blue">od ${fmt(pod_zdrow)} zł</span></td><td>9,00%</td><td>−${fmt(zdrow9)} zł</td></tr>
+        <tr><td>Zaliczka na podatek PIT${mlodzi?' <span class="badge b-green">ulga do 26 lat</span>':''}${pit2?' <span class="badge b-gold">PIT-2</span>':''}</td><td>12%</td><td>−${fmtI(zaliczka)} zł</td></tr>
+        <tr class="row-total"><td><strong>WYNAGRODZENIE NETTO</strong></td><td></td><td><strong>${fmt(netto)} zł</strong></td></tr>
+      </table>
+      <div class="vis-bar">
+        <div class="vis-bar-seg" style="width:${pcNetto}%;background:rgba(94,184,122,0.7);color:#fff;min-width:40px;font-size:12px">${fmtI(netto)} zł</div>
+        <div class="vis-bar-seg" style="width:${100-+pcNetto}%;background:rgba(224,80,80,0.6);color:#fff;min-width:40px;font-size:12px">${fmtI(tracone)} zł</div>
+      </div>
+      <div style="display:flex;gap:1.5rem;font-size:11px;color:var(--text-dim)">
+        <span>▪ Netto ${pcNetto}%</span>
+        <span>▪ Potrącenia ${pct(tracone,brutto)}%</span>
+      </div>
+    </div>
+  `;
+}
+
+/* ═══ PRACODAWCA ═══ */
+let chartPraInst = null;
+function calcPracodawca(){
+  const brutto = +document.getElementById('pr_brutto').value||0;
+  const wyp = +document.getElementById('pr_wypadkowa').value||0;
+  const liczba = +document.getElementById('pr_liczba').value||1;
+
+  const em_pr = brutto*0.0976;
+  const ren_pr = brutto*0.015;
+  const ch_pr = brutto*0.0245;
+  const spo = em_pr+ren_pr+ch_pr;
+  const pod_z = brutto-spo;
+  const zdrow = pod_z*0.09;
+  const zdrow_odl = pod_z*0.0775;
+  const kup=250,kwolna=300;
+  const pit = Math.max(0,Math.round((pod_z-kup)*0.12-kwolna-zdrow_odl));
+  const netto = brutto-spo-zdrow-pit;
+
+  const em_pra = brutto*0.0976;
+  const ren_pra = brutto*0.065;
+  const wyp_pra = brutto*(wyp/100);
+  const fp = brutto*0.0245;
+  const fgsp = brutto*0.001;
+  const extra = em_pra+ren_pra+wyp_pra+fp+fgsp;
+  const lacznie = brutto+extra;
+  const lacznie_wszyscy = lacznie*liczba;
+  const netto_wszyscy = netto*liczba;
+
+  const pcNetto = pct(netto,lacznie);
+
+  document.getElementById('res-pracodawca').innerHTML = `
+    <div class="metrics" style="grid-template-columns:1fr 1fr">
+      <div class="metric m-red"><div class="metric-label">Łączny koszt / pracownik</div><div class="metric-val">${fmt(lacznie)}</div><div class="metric-unit">zł miesięcznie</div></div>
+      <div class="metric m-gold"><div class="metric-label">Pracownik dostaje</div><div class="metric-val">${fmt(netto)}</div><div class="metric-unit">zł netto (${pcNetto}%)</div></div>
+    </div>
+    ${liczba>1?`<div class="metrics" style="grid-template-columns:1fr 1fr;margin-top:0"><div class="metric m-amber"><div class="metric-label">Koszt ${liczba} pracowników</div><div class="metric-val">${fmtI(lacznie_wszyscy)}</div><div class="metric-unit">zł / miesiąc</div></div><div class="metric m-blue"><div class="metric-label">Łącznie netto (${liczba}×)</div><div class="metric-val">${fmtI(netto_wszyscy)}</div><div class="metric-unit">zł / miesiąc</div></div></div>`:''}
+    <div class="card" style="margin-top:0">
+      <div class="card-title">Pełna struktura kosztów pracodawcy</div>
+      <table class="breakdown">
+        <tr><th>Składnik</th><th>Stawka</th><th>Kwota</th></tr>
+        <tr><td><strong>Wynagrodzenie brutto (umowa)</strong></td><td></td><td><strong>${fmt(brutto)} zł</strong></td></tr>
+        <tr class="row-section"><td colspan="3">Składki pracodawcy — ponad brutto</td></tr>
+        <tr><td>&nbsp; Emerytalna (pracodawca)</td><td>9,76%</td><td>${fmt(em_pra)} zł</td></tr>
+        <tr><td>&nbsp; Rentowa (pracodawca)</td><td>6,50%</td><td>${fmt(ren_pra)} zł</td></tr>
+        <tr><td>&nbsp; Wypadkowa</td><td>${wyp.toFixed(2)}%</td><td>${fmt(wyp_pra)} zł</td></tr>
+        <tr><td>&nbsp; Fundusz Pracy (FP)</td><td>2,45%</td><td>${fmt(fp)} zł</td></tr>
+        <tr><td>&nbsp; FGŚP</td><td>0,10%</td><td>${fmt(fgsp)} zł</td></tr>
+        <tr class="row-sub"><td colspan="2">Razem dodatkowe koszty pracodawcy</td><td>${fmt(extra)} zł</td></tr>
+        <tr class="row-total"><td><strong>ŁĄCZNY KOSZT ZATRUDNIENIA</strong></td><td></td><td><strong>${fmt(lacznie)} zł</strong></td></tr>
+        <tr class="row-section"><td colspan="3">Co z tego idzie gdzie</td></tr>
+        <tr><td>Pracownik dostaje (netto)</td><td>${pcNetto}%</td><td>${fmt(netto)} zł <span class="badge b-green">do ręki</span></td></tr>
+        <tr><td>Potrącenia od pracownika</td><td>${pct(brutto-netto,lacznie)}%</td><td>${fmt(brutto-netto)} zł <span class="badge b-red">budżet</span></td></tr>
+        <tr><td>Koszty pracodawcy ponad brutto</td><td>${pct(extra,lacznie)}%</td><td>${fmt(extra)} zł <span class="badge b-red">pracodawca</span></td></tr>
+      </table>
+      <div class="chart-wrap" style="height:200px">
+        <canvas id="chartPra" role="img" aria-label="Podział kosztów zatrudnienia">Podział kosztów: netto ${fmt(netto)}, potrącenia prac. ${fmt(brutto-netto)}, koszty pracodawcy ${fmt(extra)}</canvas>
+      </div>
+    </div>
+  `;
+
+  if(chartPraInst){chartPraInst.destroy();chartPraInst=null}
+  chartPraInst = new Chart(document.getElementById('chartPra'),{
+    type:'doughnut',
+    data:{
+      labels:['Netto (pracownik)','Potrącenia pracownika','Koszty pracodawcy'],
+      datasets:[{data:[netto,brutto-netto,extra],backgroundColor:['#5EB87A','#E05050','#E09830'],borderWidth:0,hoverOffset:4}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:true,position:'bottom',labels:{color:'#888880',font:{size:12},padding:16,boxWidth:12}},
+        tooltip:{callbacks:{label:c=>' '+fmt(c.raw)+' zł ('+((c.raw/lacznie)*100).toFixed(1)+'%)'}}
+      }
+    }
+  });
+}
+
+/* ═══ PROWIZJA ═══ */
+function calcProwizja(){
+  const cena = +document.getElementById('prow_cena').value||0;
+  const mat = +document.getElementById('prow_mat').value||0;
+  const proc = +document.getElementById('prow_proc').value||0;
+  const uslugi = +document.getElementById('prow_uslugi').value||0;
+  const nprac = +document.getElementById('prow_prac').value||1;
+
+  const zarobek = cena-mat;
+  const prow1 = zarobek*(proc/100);
+  const szef1 = zarobek*(1-proc/100);
+  const prow_m = prow1*uslugi;
+  const szef_m = szef1*uslugi;
+  const obroty_m = cena*uslugi;
+  const mat_m = mat*uslugi;
+  const prow_prac_m = prow_m/nprac;
+
+  document.getElementById('res-prowizja').innerHTML = `
+    <div class="metrics" style="grid-template-columns:1fr 1fr">
+      <div class="metric m-green"><div class="metric-label">Prowizja za 1 usługę</div><div class="metric-val">${fmt(prow1)}</div><div class="metric-unit">złotych</div></div>
+      <div class="metric m-gold"><div class="metric-label">Prowizja / m-c (${uslugi} usług)</div><div class="metric-val">${fmtI(prow_m)}</div><div class="metric-unit">złotych</div></div>
+    </div>
+    <div class="metrics" style="grid-template-columns:1fr 1fr;margin-top:0">
+      <div class="metric m-blue"><div class="metric-label">Zarobek właściciela / m-c</div><div class="metric-val">${fmtI(szef_m)}</div><div class="metric-unit">złotych</div></div>
+      ${nprac>1?`<div class="metric m-amber"><div class="metric-label">Prowizja / prac. / m-c</div><div class="metric-val">${fmtI(prow_prac_m)}</div><div class="metric-unit">złotych (${nprac} prac.)</div></div>`:`<div class="metric m-amber"><div class="metric-label">Udział prowizji</div><div class="metric-val">${zarobek>0?pct(prow1,zarobek):0}</div><div class="metric-unit">% zarobku (bez mat.)</div></div>`}
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="card-title">Podział — 1 usługa</div>
+      <table class="breakdown">
+        <tr><th>Pozycja</th><th></th><th>Kwota</th></tr>
+        <tr><td>Cena usługi w cenniku</td><td></td><td>${fmt(cena)} zł</td></tr>
+        <tr><td>Koszt materiałów (neutralny)</td><td></td><td>−${fmt(mat)} zł</td></tr>
+        <tr class="row-total"><td>Podstawa prowizji (zarobek)</td><td></td><td>${fmt(zarobek)} zł</td></tr>
+        <tr><td>Prowizja pracownika (${proc}%)</td><td></td><td>${fmt(prow1)} zł</td></tr>
+        <tr><td>Zostaje właścicielowi</td><td></td><td>${fmt(szef1)} zł</td></tr>
+      </table>
+    </div>
+    <div class="card" style="margin-top:1rem">
+      <div class="card-title">Miesięczne zestawienie (${uslugi} usług × ${nprac} prac.)</div>
+      <table class="breakdown">
+        <tr><td>Obroty salonu</td><td>${fmt(obroty_m)} zł</td></tr>
+        <tr><td>Koszty materiałów</td><td>−${fmt(mat_m)} zł</td></tr>
+        <tr><td>Łączna prowizja pracowników</td><td>−${fmt(prow_m)} zł</td></tr>
+        <tr class="row-total"><td>Zarobek właściciela przed kosztami stałymi</td><td>${fmt(szef_m)} zł</td></tr>
+      </table>
+      <div class="vis-bar" style="margin-top:1.25rem">
+        <div class="vis-bar-seg" style="width:${obroty_m>0?pct(mat_m,obroty_m):33}%;background:rgba(224,152,48,0.7);color:#fff;font-size:11px;min-width:20px">mat.</div>
+        <div class="vis-bar-seg" style="width:${obroty_m>0?pct(prow_m,obroty_m):33}%;background:rgba(91,155,213,0.7);color:#fff;font-size:11px;min-width:20px">prow.</div>
+        <div class="vis-bar-seg" style="width:${obroty_m>0?pct(szef_m,obroty_m):33}%;background:rgba(94,184,122,0.7);color:#fff;font-size:11px;min-width:20px">właśc.</div>
+      </div>
+      <div style="display:flex;gap:1.5rem;font-size:11px;color:var(--text-dim);margin-top:4px">
+        <span>▪ Materiały ${obroty_m>0?pct(mat_m,obroty_m):0}%</span>
+        <span>▪ Prowizja ${obroty_m>0?pct(prow_m,obroty_m):0}%</span>
+        <span>▪ Właściciel ${obroty_m>0?pct(szef_m,obroty_m):0}%</span>
+      </div>
+    </div>
+  `;
+}
+
+calcCennik(); calcBrutto(); calcPracodawca(); calcProwizja();
+</script>
+</body>
+</html>
